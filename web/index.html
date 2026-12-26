@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gelo's Takoyaki - Professional POS System</title>
+    <meta
+      name="description"
+      content="A simple, responsive point-of-sale demo for Gelo's Takoyaki."
+    />
+    <title>Gelo's Takoyaki | Point of Sale</title>
     <link rel="stylesheet" href="styles.css" />
     <link
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
@@ -20,16 +24,13 @@
       <div class="container">
         <div class="header-content">
           <div class="logo">
-            <i class="fas fa-circle"></i>
+            <span class="brand-mark" aria-hidden="true">た</span>
             <h1>Gelo's Takoyaki</h1>
-            <span class="version">Professional POS v2.0</span>
+            <span class="version">POINT OF SALE</span>
           </div>
           <div class="header-actions">
             <button class="btn btn-outline" onclick="viewStockLevels()">
               <i class="fas fa-boxes"></i> Stock Levels
-            </button>
-            <button class="btn btn-outline" onclick="showSettings()">
-              <i class="fas fa-cog"></i> Settings
             </button>
           </div>
         </div>
@@ -42,9 +43,9 @@
       <div id="welcomeScreen" class="welcome-screen">
         <div class="welcome-content">
           <div class="welcome-logo">
-            <i class="fas fa-circle"></i>
+            <span class="brand-mark welcome-mark" aria-hidden="true">た</span>
             <h1>Welcome to Gelo's Takoyaki</h1>
-            <p>Professional Point of Sale System</p>
+            <p>Fresh takoyaki, made to order.</p>
           </div>
           <div class="welcome-actions">
             <button class="btn btn-primary btn-lg" onclick="startOrdering()">
@@ -64,17 +65,31 @@
           <div class="menu-section">
             <div class="section-header">
               <h2><i class="fas fa-utensils"></i> Menu</h2>
-              <div class="menu-filters">
-                <button class="filter-btn active" data-category="all">
-                  All
-                </button>
-                <button class="filter-btn" data-category="takoyaki">
-                  Takoyaki
-                </button>
-                <button class="filter-btn" data-category="combo">Combos</button>
-                <button class="filter-btn" data-category="drinks">
-                  Drinks
-                </button>
+              <div class="menu-controls">
+                <label class="menu-search">
+                  <i class="fas fa-search" aria-hidden="true"></i>
+                  <input
+                    id="menuSearch"
+                    type="search"
+                    placeholder="Find an item"
+                    aria-label="Search menu"
+                  />
+                </label>
+                <div class="menu-filters" aria-label="Menu categories">
+                  <button class="filter-btn active" data-category="all">
+                    All
+                  </button>
+                  <button class="filter-btn" data-category="takoyaki">
+                    Takoyaki
+                  </button>
+                  <button class="filter-btn" data-category="combo">Combos</button>
+                  <button class="filter-btn" data-category="drinks">
+                    Drinks
+                  </button>
+                  <button class="filter-btn" data-category="extras">
+                    Sides
+                  </button>
+                </div>
               </div>
             </div>
 

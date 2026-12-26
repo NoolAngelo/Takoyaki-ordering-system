@@ -1,80 +1,61 @@
-# Gelo's Takoyaki Ordering System
+# Gelo's Takoyaki
 
-A small restaurant ordering system with two interfaces:
+A small, responsive point-of-sale demo for a takoyaki shop. Browse the menu,
+build an order, apply discounts, take a demo payment, and print a receipt.
 
-- Web POS built with HTML, CSS, and JavaScript
-- Java console ordering application
+## Preview
 
-The web app supports menu browsing, stock tracking, discounts, customer details,
-checkout, receipts, and local order history.
+| Menu | Order |
+| --- | --- |
+| ![POS menu](assets/screenshots/menu.png) | ![POS with an order](assets/screenshots/order.png) |
 
-## Screenshots
+## Run the web POS
 
-### Menu and empty order
+Requires Python 3 for the local web server:
 
-![Menu and empty order](s1.png)
-
-### Combo menu and current order
-
-![Combo menu and current order](s2.png)
-
-## Run the Web App
-
-Open `index.html` directly, or start a local server:
-
-```bash
+```sh
+./test_web.sh
+cd web
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000 in a browser.
+Open [http://localhost:8000](http://localhost:8000). The menu includes
+category filters and search. Completed orders are stored in this browser's
+local storage; stock levels reset when the page reloads.
 
-To use the included smoke-test script:
+## Run the Java console app
 
-```bash
-./test_web.sh
-```
+Requires Java 11 or newer:
 
-## Run the Java App
-
-Requirements: Java 11 or newer.
-
-```bash
+```sh
+./test_java.sh
 ./run.sh
 ```
 
-Or run it directly:
+## What's included
 
-```bash
-javac TakoyakiOrderingSystem.java
-java TakoyakiOrderingSystem
+- Menu search, categories, and stock indicators
+- Order quantities, discounts, and receipt printing
+- Responsive layout for desktop and mobile
+- A separate Java console ordering app
+
+## Project layout
+
+```text
+assets/screenshots/   README preview images
+java/                 Java console app
+web/                  Static web POS (HTML, CSS, JavaScript)
+run.sh                Compile and launch the Java app
+test_web.sh           Check required web app files
+test_java.sh          Check Java order totals and stock updates
 ```
 
-## Main Features
+## Demo limitations
 
-- Takoyaki, combo, and drink menus
-- Stock limits and low-stock indicators
-- Quantity changes and order removal
-- `STUDENT10`, `SENIOR15`, and `FIRST20` discounts
-- Cash, card, and GCash payment options
-- Printable receipts
-- Browser order history using local storage
-- Responsive layout for desktop and mobile screens
-
-## Project Files
-
-| File                          | Purpose                            |
-| ----------------------------- | ---------------------------------- |
-| `index.html`                  | Web application markup             |
-| `styles.css`                  | Web application styling            |
-| `script.js`                   | Web application behavior and state |
-| `TakoyakiOrderingSystem.java` | Console application                |
-| `run.sh`                      | Java compile and launch script     |
-| `test_web.sh`                 | Web file smoke test                |
-
-## Notes
-
-The web app is client-side only. Orders are stored in the browser's local
-storage and are not shared between browsers or devices.
+This is a front-end demo, not a production POS: it has no server, shared
+inventory, user accounts, backups, or live payment processing. Card and GCash
+choices do not charge a real payment method. Use a backend and a payment
+provider before handling real orders or customer data.
 
 ## License
 

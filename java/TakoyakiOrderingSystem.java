@@ -1,3 +1,65 @@
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.InputMismatchException;
+import java.util.List;
+import java.util.Scanner;
+
+public class TakoyakiOrderingSystem {
+    private static final Scanner scanner = new Scanner(System.in);
+    private static final int MAX_QUANTITY = 100;
+    private static final double MAX_PAYMENT = 10_000.0;
+    private static final String[] TAKOYAKI_FLAVORS = {
+            "Original Takoyaki", "Cheese Takoyaki", "Spicy Takoyaki",
+            "Deluxe Takoyaki", "Vegetarian Takoyaki", "Jumbo Takoyaki"
+    };
+    private static final double[] TAKOYAKI_PRICES = { 50, 60, 55, 70, 45, 80 };
+    private static final int[] TAKOYAKI_STOCK = { 50, 45, 40, 35, 30, 25 };
+    private static final String[] COMBO_NAMES = {
+            "Student Special", "Family Pack", "Deluxe Combo"
+    };
+    private static final double[] COMBO_PRICES = { 85, 250, 150 };
+    private static final int[] COMBO_STOCK = { 20, 15, 18 };
+    private static final String[] DRINK_NAMES = {
+            "Soft Drink", "Iced Tea", "Fresh Juice", "Hot Coffee", "Green Tea", "Milkshake"
+    };
+    private static final double[] DRINK_PRICES = { 25, 30, 40, 35, 30, 50 };
+    private static final int[] DRINK_STOCK = { 100, 80, 60, 70, 50, 40 };
+    private Customer currentCustomer;
+
+    private static class Customer {
+        private final String name;
+        private final String phoneNumber;
+        private final boolean isFirstTime;
+
+        private Customer(String name, String phoneNumber, boolean isFirstTime) {
+            this.name = name;
+            this.phoneNumber = phoneNumber;
+            this.isFirstTime = isFirstTime;
+        }
+    }
+
+    private static class OrderItem {
+        private final String name;
+        private int quantity;
+        private final double unitPrice;
+        private double totalPrice;
+        private final int[] stock;
+        private final int stockIndex;
+
+        private OrderItem(String name, int quantity, double unitPrice, int[] stock, int stockIndex) {
+            this.name = name;
+            this.quantity = quantity;
+            this.unitPrice = unitPrice;
+            this.totalPrice = quantity * unitPrice;
+            this.stock = stock;
+            this.stockIndex = stockIndex;
+        }
+
+        @Override
+        public String toString() {
+            return String.format("%dx %-30s Php %.2f each = Php %.2f",
+                    quantity, name, unitPrice, totalPrice);
         }
     }
 
@@ -271,6 +333,7 @@
         OrderItem removedItem = orderItems.get(itemIndex);
         orderItems.remove(itemIndex);
         totalCost -= removedItem.totalPrice;
+        removedItem.stock[removedItem.stockIndex] += removedItem.quantity;
 
         System.out.println("Removed: " + removedItem.name + " from your order.");
         recalculateTotal();
@@ -281,16 +344,19 @@
         int itemIndex = getIntInput(1, orderItems.size()) - 1;
 
         OrderItem item = orderItems.get(itemIndex);
+        int maxQuantity = Math.min(MAX_QUANTITY, item.quantity + item.stock[item.stockIndex]);
         System.out.println("Current quantity for " + item.name + ": " + item.quantity);
-        System.out.print("Enter new quantity (0 to remove item): ");
-        int newQuantity = getIntInput(0, MAX_QUANTITY);
+        System.out.printf("Enter new quantity (0 to remove item, max %d): ", maxQuantity);
+        int newQuantity = getIntInput(0, maxQuantity);
 
         if (newQuantity == 0) {
             orderItems.remove(itemIndex);
             totalCost -= item.totalPrice;
+            item.stock[item.stockIndex] += item.quantity;
             System.out.println("Item removed from order.");
         } else {
             totalCost -= item.totalPrice; // Remove old total
+            item.stock[item.stockIndex] += item.quantity - newQuantity;
             item.quantity = newQuantity;
             item.totalPrice = newQuantity * item.unitPrice;
             totalCost += item.totalPrice; // Add new total
@@ -455,20 +521,19 @@
         int quantity = getIntInput(1, maxQuantity);
 
         // Add to order
-        OrderItem newItem = new OrderItem(names[index], quantity, prices[index]);
-
         // Check if item already exists in order
         boolean found = false;
         for (OrderItem item : orderItems) {
             if (item.name.equals(names[index])) {
                 item.quantity += quantity;
+                item.totalPrice = item.quantity * item.unitPrice;
                 found = true;
                 break;
             }
         }
 
         if (!found) {
-            orderItems.add(newItem);
+            orderItems.add(new OrderItem(names[index], quantity, prices[index], stock, index));
         }
 
         // Update stock and total cost

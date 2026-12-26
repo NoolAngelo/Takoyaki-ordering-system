@@ -7,7 +7,6 @@ class TakoyakiPOS {
     this.currentOrder = [];
     this.customer = null;
     this.appliedDiscount = null;
-    this.orderCounter = 1;
     this.orderHistory = [];
     this.currentPaymentMethod = "cash";
 
@@ -202,6 +201,12 @@ class TakoyakiPOS {
   }
 
   setupEventListeners() {
+    document.getElementById("menuSearch").addEventListener("input", () => {
+      const activeCategory =
+        document.querySelector(".filter-btn.active")?.dataset.category || "all";
+      this.filterMenu(activeCategory);
+    });
+
     // Menu filter buttons
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -238,6 +243,12 @@ class TakoyakiPOS {
 
   renderMenu() {
     const menuGrid = document.getElementById("menuGrid");
+    const categoryIcons = {
+      takoyaki: "🍡",
+      combo: "🍱",
+      drinks: "🧋",
+      extras: "🍟",
+    };
     menuGrid.innerHTML = "";
 
     this.menuItems.forEach((item) => {
@@ -256,36 +267,46 @@ class TakoyakiPOS {
           ? '<span class="out-of-stock-label">Out of Stock</span>'
           : "";
 
+      menuItem.dataset.name = item.name.toLowerCase();
       menuItem.innerHTML = `
-                <div class="menu-item-header">
-                    <h3>${item.name}</h3>
-                    <span class="price">₱${item.price.toFixed(2)}</span>
-                </div>
-                <p class="description">${item.description}</p>
-                <div class="menu-item-footer">
-                    <span class="stock">Stock: ${item.stock}</span>
-                    ${stockWarning}
-                    ${outOfStock}
-                    <button class="btn btn-sm btn-primary add-to-order"
-                            onclick="pos.addToOrder(${item.id})"
-                            ${item.stock === 0 ? "disabled" : ""}>
-                        <i class="fas fa-plus"></i> Add
-                    </button>
-                </div>
-            `;
+        <div class="menu-art menu-art-${item.category}" aria-hidden="true">
+          ${categoryIcons[item.category]}
+        </div>
+        <div class="menu-item-content">
+          <div class="menu-item-header">
+            <h3>${item.name}</h3>
+            <span class="price">₱${item.price.toFixed(2)}</span>
+          </div>
+          <p class="description">${item.description}</p>
+          <div class="menu-item-footer">
+            <span class="stock">Stock: ${item.stock}</span>
+            ${stockWarning}
+            ${outOfStock}
+            <button class="btn btn-sm btn-primary add-to-order"
+                    onclick="pos.addToOrder(${item.id})"
+                    ${item.stock === 0 ? "disabled" : ""}>
+              <i class="fas fa-plus" aria-hidden="true"></i> Add
+            </button>
+          </div>
+        </div>
+      `;
 
       menuGrid.appendChild(menuItem);
     });
+
+    const activeCategory =
+      document.querySelector(".filter-btn.active")?.dataset.category || "all";
+    this.filterMenu(activeCategory);
   }
 
   filterMenu(category) {
+    const query = document.getElementById("menuSearch").value.trim().toLowerCase();
     const menuItems = document.querySelectorAll(".menu-item");
     menuItems.forEach((item) => {
-      if (category === "all" || item.dataset.category === category) {
-        item.style.display = "block";
-      } else {
-        item.style.display = "none";
-      }
+      const matchesCategory =
+        category === "all" || item.dataset.category === category;
+      const matchesQuery = item.dataset.name.includes(query);
+      item.hidden = !matchesCategory || !matchesQuery;
     });
   }
 
@@ -564,7 +585,6 @@ class TakoyakiPOS {
         ),
         total: this.getOrderTotal(),
         timestamp: new Date().toISOString(),
-        orderNumber: this.orderCounter++,
       };
 
       this.orderHistory.push(order);
@@ -699,19 +719,13 @@ class TakoyakiPOS {
       "takoyakiOrderHistory",
       JSON.stringify(this.orderHistory),
     );
-    localStorage.setItem("takoyakiOrderCounter", this.orderCounter.toString());
   }
 
   loadOrderHistory() {
     const savedHistory = localStorage.getItem("takoyakiOrderHistory");
-    const savedCounter = localStorage.getItem("takoyakiOrderCounter");
 
     if (savedHistory) {
       this.orderHistory = JSON.parse(savedHistory);
-    }
-
-    if (savedCounter) {
-      this.orderCounter = parseInt(savedCounter);
     }
   }
 
@@ -903,10 +917,6 @@ function viewStockLevels() {
         </div>
     `;
   pos.showModal("stockModal");
-}
-
-function showSettings() {
-  pos.showToast("Settings feature coming soon!", "info");
 }
 
 function viewReports() {
