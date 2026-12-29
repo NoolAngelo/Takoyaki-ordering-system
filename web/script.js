@@ -9,6 +9,7 @@ class TakoyakiPOS {
     this.appliedDiscount = null;
     this.orderHistory = [];
     this.currentPaymentMethod = "cash";
+    this.lastFocusedElement = null;
 
     // Menu data matching the Java application
     this.menuItems = [
@@ -210,23 +211,42 @@ class TakoyakiPOS {
     // Menu filter buttons
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
+        const selectedButton = e.currentTarget;
         document
           .querySelectorAll(".filter-btn")
-          .forEach((b) => b.classList.remove("active"));
-        e.target.classList.add("active");
-        this.filterMenu(e.target.dataset.category);
+          .forEach((button) => {
+            button.classList.remove("active");
+            button.setAttribute("aria-pressed", "false");
+          });
+        selectedButton.classList.add("active");
+        selectedButton.setAttribute("aria-pressed", "true");
+        this.filterMenu(selectedButton.dataset.category);
       });
     });
 
     // Payment method selection
     document.querySelectorAll(".payment-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
+        const selectedButton = e.currentTarget;
         document
           .querySelectorAll(".payment-btn")
-          .forEach((b) => b.classList.remove("active"));
-        e.target.classList.add("active");
-        this.currentPaymentMethod = e.target.dataset.method;
+          .forEach((button) => {
+            button.classList.remove("active");
+            button.setAttribute("aria-pressed", "false");
+          });
+        selectedButton.classList.add("active");
+        selectedButton.setAttribute("aria-pressed", "true");
+        this.currentPaymentMethod = selectedButton.dataset.method;
         this.updatePaymentInterface();
+      });
+    });
+
+    document.querySelectorAll(".discount-card").forEach((card) => {
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          card.click();
+        }
       });
     });
 
@@ -628,7 +648,7 @@ class TakoyakiPOS {
                     ? `
                 <div class="receipt-line">
                     <span>Customer:</span>
-                    <span>${order.customer.name}</span>
+                    <span>${this.escapeHTML(order.customer.name)}</span>
                 </div>
                 `
                     : ""
@@ -706,6 +726,19 @@ class TakoyakiPOS {
     this.showModal("receiptModal");
   }
 
+  escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, (character) => {
+      const entities = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      };
+      return entities[character];
+    });
+  }
+
   generateOrderId() {
     const timestamp = Date.now();
     const random = Math.floor(Math.random() * 1000);
@@ -734,23 +767,38 @@ class TakoyakiPOS {
     this.customer = null;
     this.appliedDiscount = null;
     this.currentPaymentMethod = "cash";
+    document.getElementById("customerForm").reset();
+    document.querySelectorAll(".payment-btn").forEach((button) => {
+      const isCash = button.dataset.method === "cash";
+      button.classList.toggle("active", isCash);
+      button.setAttribute("aria-pressed", String(isCash));
+    });
+    this.updatePaymentInterface();
 
     this.closeModal("receiptModal");
     this.renderOrder();
     this.updateTotals();
     this.showWelcomeScreen();
+    document.querySelector("#welcomeScreen .btn-primary")?.focus();
 
     // Reset payment form
     document.getElementById("paymentAmount").value = "";
     document.getElementById("changeDisplay").classList.add("hidden");
   }
 
-  showModal(modalId) {
-    document.getElementById(modalId).style.display = "flex";
+  showModal(modalId, returnFocusTo = document.activeElement) {
+    const modal = document.getElementById(modalId);
+    this.lastFocusedElement = returnFocusTo;
+    modal.style.display = "flex";
+    modal.querySelector("button:not(:disabled), input:not(:disabled)")?.focus();
   }
 
   closeModal(modalId) {
     document.getElementById(modalId).style.display = "none";
+    if (this.lastFocusedElement instanceof HTMLElement) {
+      this.lastFocusedElement.focus();
+      this.lastFocusedElement = null;
+    }
   }
 
   showLoading(show) {
@@ -774,10 +822,12 @@ class TakoyakiPOS {
       warning: "fas fa-exclamation-triangle",
     };
 
-    toast.innerHTML = `
-            <i class="${icons[type]}"></i>
-            <span>${message}</span>
-        `;
+    const icon = document.createElement("i");
+    icon.className = icons[type];
+    icon.setAttribute("aria-hidden", "true");
+    const text = document.createElement("span");
+    text.textContent = message;
+    toast.append(icon, text);
 
     container.appendChild(toast);
 
@@ -807,7 +857,7 @@ let pos;
 
 function startOrdering() {
   pos.showPOSInterface();
-  pos.showModal("customerModal");
+  pos.showModal("customerModal", document.getElementById("menuSearch"));
 }
 
 function saveCustomerInfo() {
@@ -948,23 +998,42 @@ document.addEventListener("DOMContentLoaded", () => {
 // Handle modal clicks to close when clicking outside
 document.addEventListener("click", (e) => {
   if (e.target.classList.contains("modal")) {
-    e.target.style.display = "none";
+    pos.closeModal(e.target.id);
   }
 });
 
 // Keyboard shortcuts
 document.addEventListener("keydown", (e) => {
+  const openModal = Array.from(document.querySelectorAll(".modal")).find(
+    (modal) => modal.style.display === "flex",
+  );
+
   // Escape key to close modals
-  if (e.key === "Escape") {
-    document.querySelectorAll(".modal").forEach((modal) => {
-      modal.style.display = "none";
-    });
+  if (e.key === "Escape" && openModal) {
+    pos.closeModal(openModal.id);
+  }
+
+  if (e.key === "Tab" && openModal) {
+    const focusableElements = Array.from(
+      openModal.querySelectorAll('button:not(:disabled), input:not(:disabled)'),
+    ).filter((element) => element.getClientRects().length > 0);
+    const first = focusableElements[0];
+    const last = focusableElements[focusableElements.length - 1];
+
+    if (first && last && e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (first && last && !e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   // Enter key to process payment when in payment modal
   if (
     e.key === "Enter" &&
-    document.getElementById("paymentModal").style.display === "flex"
+    openModal?.id === "paymentModal" &&
+    !e.target.closest("button")
   ) {
     processPayment();
   }

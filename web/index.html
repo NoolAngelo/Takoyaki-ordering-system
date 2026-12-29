@@ -30,7 +30,7 @@
           </div>
           <div class="header-actions">
             <button class="btn btn-outline" onclick="viewStockLevels()">
-              <i class="fas fa-boxes"></i> Stock Levels
+              <i class="fas fa-boxes" aria-hidden="true"></i> Stock Levels
             </button>
           </div>
         </div>
@@ -38,7 +38,7 @@
     </header>
 
     <!-- Main Container -->
-    <div class="container">
+    <main class="container">
       <!-- Welcome Screen -->
       <div id="welcomeScreen" class="welcome-screen">
         <div class="welcome-content">
@@ -49,10 +49,10 @@
           </div>
           <div class="welcome-actions">
             <button class="btn btn-primary btn-lg" onclick="startOrdering()">
-              <i class="fas fa-shopping-cart"></i> Start New Order
+              <i class="fas fa-shopping-cart" aria-hidden="true"></i> Start New Order
             </button>
             <button class="btn btn-secondary btn-lg" onclick="viewReports()">
-              <i class="fas fa-chart-bar"></i> View Reports
+              <i class="fas fa-chart-bar" aria-hidden="true"></i> View Reports
             </button>
           </div>
         </div>
@@ -62,9 +62,9 @@
       <div id="posInterface" class="pos-interface hidden">
         <div class="pos-grid">
           <!-- Menu Section -->
-          <div class="menu-section">
+          <section class="menu-section" aria-labelledby="menuHeading">
             <div class="section-header">
-              <h2><i class="fas fa-utensils"></i> Menu</h2>
+              <h2 id="menuHeading"><i class="fas fa-utensils" aria-hidden="true"></i> Menu</h2>
               <div class="menu-controls">
                 <label class="menu-search">
                   <i class="fas fa-search" aria-hidden="true"></i>
@@ -75,18 +75,18 @@
                     aria-label="Search menu"
                   />
                 </label>
-                <div class="menu-filters" aria-label="Menu categories">
-                  <button class="filter-btn active" data-category="all">
+                <div class="menu-filters" role="group" aria-label="Menu categories">
+                  <button class="filter-btn active" data-category="all" aria-pressed="true">
                     All
                   </button>
-                  <button class="filter-btn" data-category="takoyaki">
+                  <button class="filter-btn" data-category="takoyaki" aria-pressed="false">
                     Takoyaki
                   </button>
-                  <button class="filter-btn" data-category="combo">Combos</button>
-                  <button class="filter-btn" data-category="drinks">
+                  <button class="filter-btn" data-category="combo" aria-pressed="false">Combos</button>
+                  <button class="filter-btn" data-category="drinks" aria-pressed="false">
                     Drinks
                   </button>
-                  <button class="filter-btn" data-category="extras">
+                  <button class="filter-btn" data-category="extras" aria-pressed="false">
                     Sides
                   </button>
                 </div>
@@ -96,20 +96,20 @@
             <div class="menu-grid" id="menuGrid">
               <!-- Menu items will be dynamically generated -->
             </div>
-          </div>
+          </section>
 
           <!-- Order Section -->
-          <div class="order-section">
+          <aside class="order-section" aria-labelledby="orderHeading">
             <div class="section-header">
-              <h2><i class="fas fa-receipt"></i> Current Order</h2>
+              <h2 id="orderHeading"><i class="fas fa-receipt" aria-hidden="true"></i> Current Order</h2>
               <button class="btn btn-sm btn-outline" onclick="clearOrder()">
-                <i class="fas fa-trash"></i> Clear
+                <i class="fas fa-trash" aria-hidden="true"></i> Clear
               </button>
             </div>
 
-            <div class="order-items" id="orderItems">
+            <div class="order-items" id="orderItems" aria-live="polite">
               <div class="empty-order">
-                <i class="fas fa-shopping-cart"></i>
+                <i class="fas fa-shopping-cart" aria-hidden="true"></i>
                 <p>No items in order</p>
               </div>
             </div>
@@ -134,7 +134,7 @@
                 class="btn btn-outline btn-block"
                 onclick="applyDiscount()"
               >
-                <i class="fas fa-percent"></i> Apply Discount
+                <i class="fas fa-percent" aria-hidden="true"></i> Apply Discount
               </button>
               <button
                 class="btn btn-success btn-block btn-lg"
@@ -142,25 +142,25 @@
                 id="checkoutBtn"
                 disabled
               >
-                <i class="fas fa-credit-card"></i> Checkout
+                <i class="fas fa-credit-card" aria-hidden="true"></i> Checkout
               </button>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
-    </div>
+    </main>
 
     <!-- Customer Information Modal -->
-    <div id="customerModal" class="modal">
+    <div id="customerModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle" aria-describedby="customerModalDescription">
       <div class="modal-content">
         <div class="modal-header">
-          <h2><i class="fas fa-user"></i> Customer Information</h2>
-          <button class="close" onclick="closeModal('customerModal')">
+          <h2 id="customerModalTitle"><i class="fas fa-user" aria-hidden="true"></i> Customer Information</h2>
+          <button type="button" class="close" aria-label="Close customer information" onclick="closeModal('customerModal')">
             &times;
           </button>
         </div>
         <div class="modal-body">
-          <p>
+          <p id="customerModalDescription">
             Would you like to provide your information for better service and
             exclusive offers?
           </p>
@@ -204,11 +204,11 @@
     </div>
 
     <!-- Discount Modal -->
-    <div id="discountModal" class="modal">
+    <div id="discountModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="discountModalTitle">
       <div class="modal-content">
         <div class="modal-header">
-          <h2><i class="fas fa-percent"></i> Apply Discount</h2>
-          <button class="close" onclick="closeModal('discountModal')">
+          <h2 id="discountModalTitle"><i class="fas fa-percent" aria-hidden="true"></i> Apply Discount</h2>
+          <button type="button" class="close" aria-label="Close discount dialog" onclick="closeModal('discountModal')">
             &times;
           </button>
         </div>
@@ -216,15 +216,15 @@
           <div class="discount-codes">
             <h3>Available Discount Codes:</h3>
             <div class="discount-options">
-              <div class="discount-card" onclick="selectDiscount('STUDENT10')">
+              <div class="discount-card" role="button" tabindex="0" aria-label="Select STUDENT10, 10 percent off for students" onclick="selectDiscount('STUDENT10')">
                 <h4>STUDENT10</h4>
                 <p>10% off for students</p>
               </div>
-              <div class="discount-card" onclick="selectDiscount('SENIOR15')">
+              <div class="discount-card" role="button" tabindex="0" aria-label="Select SENIOR15, 15 percent off for senior citizens" onclick="selectDiscount('SENIOR15')">
                 <h4>SENIOR15</h4>
                 <p>15% off for senior citizens</p>
               </div>
-              <div class="discount-card" onclick="selectDiscount('FIRST20')">
+              <div class="discount-card" role="button" tabindex="0" aria-label="Select FIRST20, 20 percent off for first-time customers" onclick="selectDiscount('FIRST20')">
                 <h4>FIRST20</h4>
                 <p>20% off for first-time customers</p>
               </div>
@@ -252,10 +252,10 @@
     </div>
 
     <!-- Payment Modal -->
-    <div id="paymentModal" class="modal">
+    <div id="paymentModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
       <div class="modal-content">
         <div class="modal-header">
-          <h2><i class="fas fa-credit-card"></i> Payment</h2>
+          <h2 id="paymentModalTitle"><i class="fas fa-credit-card" aria-hidden="true"></i> Payment</h2>
         </div>
         <div class="modal-body">
           <div class="payment-summary">
@@ -269,15 +269,15 @@
           </div>
           <div class="payment-methods">
             <h3>Payment Method</h3>
-            <div class="payment-options">
-              <button class="payment-btn active" data-method="cash">
-                <i class="fas fa-money-bill-wave"></i> Cash
+            <div class="payment-options" role="group" aria-label="Payment method">
+              <button type="button" class="payment-btn active" data-method="cash" aria-pressed="true">
+                <i class="fas fa-money-bill-wave" aria-hidden="true"></i> Cash
               </button>
-              <button class="payment-btn" data-method="card">
-                <i class="fas fa-credit-card"></i> Card
+              <button type="button" class="payment-btn" data-method="card" aria-pressed="false">
+                <i class="fas fa-credit-card" aria-hidden="true"></i> Card
               </button>
-              <button class="payment-btn" data-method="gcash">
-                <i class="fas fa-mobile-alt"></i> GCash
+              <button type="button" class="payment-btn" data-method="gcash" aria-pressed="false">
+                <i class="fas fa-mobile-alt" aria-hidden="true"></i> GCash
               </button>
             </div>
           </div>
@@ -316,11 +316,11 @@
     </div>
 
     <!-- Receipt Modal -->
-    <div id="receiptModal" class="modal">
+    <div id="receiptModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
       <div class="modal-content receipt-modal">
         <div class="modal-header">
-          <h2><i class="fas fa-receipt"></i> Receipt</h2>
-          <button class="close" onclick="closeModal('receiptModal')">
+          <h2 id="receiptModalTitle"><i class="fas fa-receipt" aria-hidden="true"></i> Receipt</h2>
+          <button type="button" class="close" aria-label="Close receipt" onclick="closeModal('receiptModal')">
             &times;
           </button>
         </div>
@@ -331,21 +331,21 @@
         </div>
         <div class="modal-footer">
           <button class="btn btn-outline" onclick="printReceipt()">
-            <i class="fas fa-print"></i> Print Receipt
+            <i class="fas fa-print" aria-hidden="true"></i> Print Receipt
           </button>
           <button class="btn btn-primary" onclick="newOrder()">
-            <i class="fas fa-plus"></i> New Order
+            <i class="fas fa-plus" aria-hidden="true"></i> New Order
           </button>
         </div>
       </div>
     </div>
 
     <!-- Stock Levels Modal -->
-    <div id="stockModal" class="modal">
+    <div id="stockModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="stockModalTitle">
       <div class="modal-content">
         <div class="modal-header">
-          <h2><i class="fas fa-boxes"></i> Stock Levels</h2>
-          <button class="close" onclick="closeModal('stockModal')">
+          <h2 id="stockModalTitle"><i class="fas fa-boxes" aria-hidden="true"></i> Stock Levels</h2>
+          <button type="button" class="close" aria-label="Close stock levels" onclick="closeModal('stockModal')">
             &times;
           </button>
         </div>
@@ -363,15 +363,15 @@
     </div>
 
     <!-- Loading Overlay -->
-    <div id="loadingOverlay" class="loading-overlay hidden">
+    <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-atomic="true">
       <div class="loading-spinner">
-        <i class="fas fa-spinner fa-spin"></i>
+        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
         <p>Processing...</p>
       </div>
     </div>
 
     <!-- Toast Notifications -->
-    <div id="toastContainer" class="toast-container"></div>
+    <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <script src="script.js"></script>
   </body>
